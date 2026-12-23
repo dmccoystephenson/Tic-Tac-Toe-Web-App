@@ -91,6 +91,22 @@ test('a signed-out player on the live site unlocks nothing', async () => {
   expect(requests()).toEqual([API + '/v1/session']);
 });
 
+// arcade counts how far players get from this event, without saying who
+test.each(achievementsFor('draw'))('the client announces %s to the page, anywhere', (id) => {
+  const dispatchEvent = jest.fn();
+  const page = { location: { hostname: 'localhost', protocol: 'http:' }, dispatchEvent };
+  class CustomEvent {
+    constructor(type, init) {
+      this.type = type;
+      this.detail = init.detail;
+    }
+  }
+  vm.runInNewContext(publicFile('arcade-scores.js'), { window: page, CustomEvent });
+  expect(dispatchEvent).not.toHaveBeenCalled();
+  page.ArcadeScores.unlock(id);
+  expect(dispatchEvent.mock.calls.map(([e]) => [e.type, e.detail])).toEqual([['arcade:reached', id]]);
+});
+
 // the client only holds back for a known signed-out session; whether to accept the unlock is
 // then up to arcade-social
 test('a failed session lookup on the live site still sends the unlock', async () => {
