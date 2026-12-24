@@ -70,6 +70,12 @@ async function open(browser, url, device) {
 const status = (page) => page.locator('.status').textContent();
 const in3D = (page) => page.evaluate(() => !!document.querySelector('.board-view.in-3d'));
 
+// The whole board is on the screen, clear of the corner where the arcade puts its "All games" button.
+async function boardFits(page) {
+  const b = await page.locator('#relay').boundingBox(), { width, height } = page.viewportSize();
+  return b.x >= 0 && b.x + b.width <= width && b.y >= 48 && b.y + b.height <= height;
+}
+
 async function press(page, how, i) {
   const box = await page.locator('#relay').boundingBox();
   const [x, y] = tile(i, box.width, box.height);
@@ -91,6 +97,7 @@ async function press(page, how, i) {
       await page.waitForFunction(() => !!document.querySelector('.board-view.in-3d'), null, { timeout: 60000 });
       await page.waitForTimeout(800);
       check(true, 'desktop: starts in 3D');
+      check(await boardFits(page), 'desktop: the whole board is on the screen');
       check(await page.getByRole('button', { name: 'Square (1, 1), empty' }).count() === 1,
         'desktop: the squares are still there for keyboards and screen readers');
       await page.screenshot({ path: path.join(shots, 'tic-tac-toe-web-3d-desktop-start.png') });
@@ -133,6 +140,7 @@ async function press(page, how, i) {
       const { page } = t;
       await page.waitForFunction(() => !!document.querySelector('.board-view.in-3d'), null, { timeout: 60000 });
       await page.waitForTimeout(800);
+      check(await boardFits(page), 'phone: the whole board is on the screen');
       for (const i of [0, 4, 1, 5, 3, 8, 2]) await press(page, 'tap', i);
       check(await status(page) === 'Winner: X', 'phone: taps on tiles play a game to a win');
       await page.waitForTimeout(400);

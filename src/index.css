@@ -1,56 +1,93 @@
+/* One centred column on a phone, the board with the moves beside it on a wider screen. --board is the
+   board's side: as large as the window allows with the turn above it in view. */
+:root {
+  --board: min(560px, 100vw - 32px, max(240px, 100vh - 190px));
+}
+
 body {
-  font: 14px "Century Gothic", Futura, sans-serif;
-  margin: 20px;
+  font: 16px/1.4 "Century Gothic", Futura, sans-serif;
+  margin: 0;
+  /* the arcade's "All games" button sits in the top left corner */
+  padding: 60px 16px 24px;
+  background: #12161d;
+  color: #e8ebf0;
 }
 
-ol, ul {
-  padding-left: 30px;
+button {
+  font: inherit;
 }
 
-.board-row:after {
-  clear: both;
-  content: "";
-  display: table;
+.game {
+  display: grid;
+  grid-template-columns: var(--board);
+  justify-content: center;
+  gap: 12px 32px;
 }
 
 .status {
-  margin-bottom: 10px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.game-info button,
+.view-toggle {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: #262d39;
+  color: inherit;
+  border: 1px solid #56627a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.game-info ol {
+  margin: 12px 0 0;
+  padding-left: 32px;
+}
+
+.game-info li {
+  margin-bottom: 6px;
+}
+
+@media (min-width: 860px) {
+  .game {
+    grid-template-columns: var(--board) 240px;
+  }
+
+  .game-board {
+    grid-area: 2 / 1;
+  }
+
+  .game-info {
+    grid-area: 2 / 2;
+  }
+}
+
+.board-row {
+  display: flex;
 }
 
 .square {
-  background: #fff;
-  border: 1px solid #999;
-  float: left;
-  font-size: 24px;
-  font-weight: bold;
-  line-height: 34px;
-  height: 34px;
-  margin-right: -1px;
-  margin-top: -1px;
+  width: calc(var(--board) / 3);
+  height: calc(var(--board) / 3);
   padding: 0;
-  text-align: center;
-  width: 34px;
+  background: #fff;
+  color: #1a1f29;
+  border: 1px solid #999;
+  font-size: calc(var(--board) / 5);
+  font-weight: bold;
+  line-height: 1;
 }
 
 .square.winning {
   background: #ff8;
 }
 
-.game {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 16px 0;
-}
-
-.game-info {
-  margin-left: 20px;
-}
-
 /* the 3D board (Board3D.js): a square canvas for Strata's grid relay */
 .board-3d {
   position: relative;
-  width: min(360px, calc(100vw - 40px));
+  width: var(--board);
   aspect-ratio: 1 / 1;
   background: #1a1f29;
   border-radius: 6px;
@@ -81,7 +118,7 @@ ol, ul {
 
 .view-note {
   margin-top: 6px;
-  color: #555;
+  color: #aab3c2;
 }
 
 /* out of sight, still focusable and read aloud: the 2D board behind the 3D one */

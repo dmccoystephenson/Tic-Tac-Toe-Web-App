@@ -132,6 +132,8 @@ export class Game extends React.Component {
     }
     return (
       <div className="game">
+        {/* a polite live region, so a screen reader announces each turn and the result */}
+        <div className="status" role="status">{status}</div>
         <div className="game-board">
           {/* in 3D where it can run (Board3D.js), with this board as its fallback and its keyboard and screen-reader form */}
           <Board3D
@@ -147,8 +149,6 @@ export class Game extends React.Component {
           </Board3D>
         </div>
         <div className="game-info">
-          {/* a polite live region, so a screen reader announces each turn and the result */}
-          <div className="status" role="status">{status}</div>
           <button onClick={() => this.toggleSort()}>
             {this.state.ascending ? 'Sort descending' : 'Sort ascending'}
           </button>
